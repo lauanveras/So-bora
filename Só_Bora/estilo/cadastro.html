@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Criar Conta — SO BORA!</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <div class="container topbar-content">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <span class="brand-badge">SB</span>
+        <div>
+          <h1>SO BORA!</h1>
+          <p>Sistema de Agendamento de Espaços Esportivos</p>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Voltar ao início</a>
+        <a href="login.html">Entrar</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card auth-card-wide">
+      <div class="auth-header">
+        <span class="tag">Cadastro Rápido</span>
+        <h2>Crie sua conta</h2>
+        <p>Cadastre-se para reservar quadras em poucos cliques e acompanhar seus agendamentos.</p>
+      </div>
+
+      <form id="form-cadastro" class="form">
+        <div class="form-group">
+          <label for="cad-nome">Nome Completo</label>
+          <input type="text" id="cad-nome" placeholder="Ex.: Lucas Almeida" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cad-email">E-mail</label>
+            <input type="email" id="cad-email" placeholder="lucas@email.com" required />
+          </div>
+          <div class="form-group">
+            <label for="cad-telefone">Telefone / WhatsApp</label>
+            <input type="tel" id="cad-telefone" placeholder="(98) 99999-0000" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="cad-senha">Senha</label>
+            <div class="input-password-wrap">
+              <input type="password" id="cad-senha" placeholder="Mín. 6 caracteres" minlength="6" required />
+              <button type="button" class="toggle-pass" onclick="alternarSenha('cad-senha', this)">Mostrar</button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cad-confirmar">Confirmar Senha</label>
+            <div class="input-password-wrap">
+              <input type="password" id="cad-confirmar" placeholder="Repita a senha" minlength="6" required />
+              <button type="button" class="toggle-pass" onclick="alternarSenha('cad-confirmar', this)">Mostrar</button>
+            </div>
+          </div>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="aceitar-termos" required />
+          <span>Concordo com as regras de uso e agendamento dos espaços esportivos.</span>
+        </label>
+
+        <button type="submit" class="btn-primary">Criar minha conta</button>
+        <p id="cadastro-feedback" class="feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="auth-divider">ou</div>
+
+      <p class="auth-footer-text">
+        Já possui uma conta? <a href="login.html" class="auth-link">Fazer login</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>SO BORA! — Projeto baseado no modelo UML de Agendamento de Espaços Esportivos.</p>
+    </div>
+  </footer>
+
+  <script>
+    function alternarSenha(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Ocultar";
+      } else {
+        input.type = "password";
+        btn.textContent = "Mostrar";
+      }
+    }
+
+    document.getElementById("form-cadastro").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nome = document.getElementById("cad-nome").value.trim();
+      const email = document.getElementById("cad-email").value.trim();
+      const telefone = document.getElementById("cad-telefone").value.trim();
+      const senha = document.getElementById("cad-senha").value;
+      const confirmar = document.getElementById("cad-confirmar").value;
+      const feedback = document.getElementById("cadastro-feedback");
+
+      if (senha !== confirmar) {
+        feedback.textContent = "As senhas não coincidem. Verifique e tente novamente.";
+        feedback.className = "feedback erro";
+        return;
+      }
+
+      localStorage.setItem("sobora_usuario", JSON.stringify({ nome, email, telefone, senha }));
+
+      feedback.textContent = "Conta criada com sucesso! Indo para a tela de login...";
+      feedback.className = "feedback sucesso";
+      setTimeout(() => { window.location.href = "login.html"; }, 1300);
+    });
+  </script>
+</body>
+</html>

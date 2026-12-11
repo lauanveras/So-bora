@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Entrar — SO BORA!</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="auth-page">
+  <header class="topbar">
+    <div class="container topbar-content">
+      <a href="index.html" class="brand" style="text-decoration: none; color: inherit;">
+        <span class="brand-badge">SB</span>
+        <div>
+          <h1>SO BORA!</h1>
+          <p>Sistema de Agendamento de Espaços Esportivos</p>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Voltar ao início</a>
+        <a href="cadastro.html">Criar conta</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="tag">Acesso do Atleta</span>
+        <h2>Bem-vindo de volta!</h2>
+        <p>Entre com sua conta para gerenciar suas reservas e horários.</p>
+      </div>
+
+      <form id="form-login" class="form">
+        <div class="form-group">
+          <label for="login-email">E-mail</label>
+          <input type="email" id="login-email" placeholder="lucas@email.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="login-senha">Senha</label>
+          <div class="input-password-wrap">
+            <input type="password" id="login-senha" placeholder="••••••••" required />
+            <button type="button" class="toggle-pass" onclick="alternarSenha('login-senha', this)">Mostrar</button>
+          </div>
+        </div>
+
+        <div class="auth-options">
+          <label class="checkbox-label">
+            <input type="checkbox" id="lembrar-me" />
+            <span>Lembrar de mim</span>
+          </label>
+          <a href="#" class="auth-link" onclick="recuperarSenha(event)">Esqueceu a senha?</a>
+        </div>
+
+        <button type="submit" class="btn-primary">Entrar na conta</button>
+        <p id="login-feedback" class="feedback" aria-live="polite"></p>
+      </form>
+
+      <div class="auth-divider">ou</div>
+
+      <p class="auth-footer-text">
+        Ainda não tem cadastro? <a href="cadastro.html" class="auth-link">Criar conta grátis</a>
+      </p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>SO BORA! — Projeto baseado no modelo UML de Agendamento de Espaços Esportivos.</p>
+    </div>
+  </footer>
+
+  <script>
+    function alternarSenha(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "Ocultar";
+      } else {
+        input.type = "password";
+        btn.textContent = "Mostrar";
+      }
+    }
+
+    function recuperarSenha(e) {
+      e.preventDefault();
+      const feedback = document.getElementById("login-feedback");
+      feedback.textContent = "Informe seu e-mail acima e conecte ao back-end para envio do link de redefinição.";
+      feedback.className = "feedback sucesso";
+    }
+
+    document.getElementById("form-login").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("login-email").value.trim();
+      const senha = document.getElementById("login-senha").value;
+      const feedback = document.getElementById("login-feedback");
+
+      const usuarioSalvo = JSON.parse(localStorage.getItem("sobora_usuario") || "null");
+
+      if (usuarioSalvo && usuarioSalvo.email === email && usuarioSalvo.senha === senha) {
+        feedback.textContent = `Login realizado! Redirecionando, ${usuarioSalvo.nome}...`;
+        feedback.className = "feedback sucesso";
+        setTimeout(() => { window.location.href = "index.html"; }, 1200);
+        return;
+      }
+
+      if (senha.length < 6) {
+        feedback.textContent = "A senha deve ter pelo menos 6 caracteres.";
+        feedback.className = "feedback erro";
+        return;
+      }
+
+      feedback.textContent = "Login validado! Redirecionando para as quadras...";
+      feedback.className = "feedback sucesso";
+      setTimeout(() => { window.location.href = "index.html"; }, 1200);
+    });
+  </script>
+</body>
+</html>

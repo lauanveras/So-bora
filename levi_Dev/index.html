@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SO BORA! — Agendamento de Espaços Esportivos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-content">
+      <div class="brand">
+        <span class="brand-badge">SB</span>
+        <div>
+          <h1>SO BORA!</h1>
+          <p>Sistema de Agendamento de Espaços Esportivos</p>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="#espacos">Quadras</a>
+        <a href="#agendar">Agendar</a>
+        <a href="#meus-agendamentos">Reservas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="tag">Reserva rápida e sem conflito de horário</span>
+        <h2>Reserve sua quadra em poucos cliques.</h2>
+        <p>Escolha a modalidade, consulte a disponibilidade em tempo real e confirme seu horário com praticidade.</p>
+      </div>
+    </section>
+
+    <section id="espacos" class="section">
+      <div class="section-header">
+        <h3>Espaços Esportivos Disponíveis</h3>
+        <div class="filters">
+          <button class="filter-btn active" data-modalidade="Todas">Todas</button>
+          <button class="filter-btn" data-modalidade="Futebol Society">Futebol Society</button>
+          <button class="filter-btn" data-modalidade="Beach Tennis">Beach Tennis</button>
+          <button class="filter-btn" data-modalidade="Basquete">Basquete</button>
+        </div>
+      </div>
+      <div id="lista-espacos" class="grid-espacos"></div>
+    </section>
+
+    <section id="agendar" class="section booking-grid">
+      <div class="card">
+        <h3>Novo Agendamento</h3>
+        <form id="form-agendamento" class="form">
+          <div class="form-group">
+            <label for="usuario-nome">Seu Nome</label>
+            <input type="text" id="usuario-nome" placeholder="Ex.: Lucas Almeida" required />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="usuario-email">E-mail</label>
+              <input type="email" id="usuario-email" placeholder="lucas@email.com" required />
+            </div>
+            <div class="form-group">
+              <label for="usuario-telefone">Telefone</label>
+              <input type="tel" id="usuario-telefone" placeholder="(98) 99999-0000" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="espaco-select">Espaço Esportivo</label>
+            <select id="espaco-select" required></select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="data-agendamento">Data</label>
+              <input type="date" id="data-agendamento" required />
+            </div>
+            <div class="form-group">
+              <label for="horario-agendamento">Horário</label>
+              <select id="horario-agendamento" required>
+                <option value="08:00">08:00</option>
+                <option value="10:00">10:00</option>
+                <option value="16:00">16:00</option>
+                <option value="18:00">18:00</option>
+                <option value="19:00">19:00</option>
+                <option value="20:00">20:00</option>
+                <option value="21:00">21:00</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary">Confirmar Solicitação</button>
+          <p id="feedback-msg" class="feedback" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <div id="meus-agendamentos" class="card">
+        <h3>Agendamentos Registrados</h3>
+        <div id="lista-agendamentos" class="agendamentos-lista"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>SO BORA! — Projeto baseado no modelo UML de Agendamento de Espaços Esportivos.</p>
+    </div>
+  </footer>
+
+  <script>
+    const espacosMock = [
+      { id: 1, nome: "Arena Society Norte", endereco: "Av. Principal, 100", modalidade: "Futebol Society", valorHora: 140, ativo: true },
+      { id: 2, nome: "Quadra Sol & Areia", endereco: "Rua das Palmeiras, 45", modalidade: "Beach Tennis", valorHora: 90, ativo: true },
+      { id: 3, nome: "Ginásio Central", endereco: "Praça da Matriz, 12", modalidade: "Basquete", valorHora: 110, ativo: true }
+    ];
+
+    let agendamentos = [
+      { id: 101, usuario: "Lucas Almeida", espacoId: 1, espacoNome: "Arena Society Norte", data: "2026-12-10", horario: "19:00", status: "CONFIRMADO" }
+    ];
+
+    const listaEspacosEl = document.getElementById("lista-espacos");
+    const espacoSelectEl = document.getElementById("espaco-select");
+    const listaAgendamentosEl = document.getElementById("lista-agendamentos");
+    const formEl = document.getElementById("form-agendamento");
+    const feedbackEl = document.getElementById("feedback-msg");
+
+    function renderEspacos(filtro = "Todas") {
+      const filtrados = filtro === "Todas"
+        ? espacosMock
+        : espacosMock.filter(e => e.modalidade === filtro);
+
+      listaEspacosEl.innerHTML = filtrados.map(espaco => `
+        <article class="espaco-card">
+          <div class="espaco-topo">
+            <span class="badge">${espaco.modalidade}</span>
+            <span class="preco">R$ ${espaco.valorHora.toFixed(2)}/h</span>
+          </div>
+          <h4>${espaco.nome}</h4>
+          <p class="endereco">${espaco.endereco}</p>
+          <button class="btn-secondary" onclick="selecionarEspaco(${espaco.id})">Selecionar quadra</button>
+        </article>
+      `).join("");
+    }
+
+    function popularSelectEspacos() {
+      espacoSelectEl.innerHTML = espacosMock
+        .filter(e => e.ativo)
+        .map(e => `<option value="${e.id}">${e.nome} — ${e.modalidade} (R$ ${e.valorHora}/h)</option>`)
+        .join("");
+    }
+
+    function selecionarEspaco(id) {
+      espacoSelectEl.value = String(id);
+      document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function consultarDisponibilidade(espacoId, data, horario) {
+      return !agendamentos.some(ag =>
+        ag.espacoId === Number(espacoId) &&
+        ag.data === data &&
+        ag.horario === horario &&
+        ag.status !== "CANCELADO"
+      );
+    }
+
+    function renderAgendamentos() {
+      if (agendamentos.length === 0) {
+        listaAgendamentosEl.innerHTML = `<p class="empty">Nenhum agendamento realizado ainda.</p>`;
+        return;
+      }
+
+      listaAgendamentosEl.innerHTML = agendamentos.map(ag => `
+        <div class="agendamento-item">
+          <div>
+            <strong>${ag.espacoNome}</strong>
+            <p>${ag.usuario} • ${ag.data} às ${ag.horario}</p>
+          </div>
+          <div class="agendamento-acoes">
+            <span class="status status-${ag.status.toLowerCase()}">${ag.status}</span>
+            ${ag.status !== "CANCELADO"
+              ? `<button class="btn-cancelar" onclick="cancelarAgendamento(${ag.id})">Cancelar</button>`
+              : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function cancelarAgendamento(id) {
+      agendamentos = agendamentos.map(ag => ag.id === id ? { ...ag, status: "CANCELADO" } : ag);
+      renderAgendamentos();
+    }
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const usuario = document.getElementById("usuario-nome").value.trim();
+      const espacoId = Number(espacoSelectEl.value);
+      const data = document.getElementById("data-agendamento").value;
+      const horario = document.getElementById("horario-agendamento").value;
+      const espaco = espacosMock.find(item => item.id === espacoId);
+
+      if (!consultarDisponibilidade(espacoId, data, horario)) {
+        feedbackEl.textContent = "Horário indisponível para essa quadra na data selecionada.";
+        feedbackEl.className = "feedback erro";
+        return;
+      }
+
+      agendamentos.unshift({
+        id: Math.floor(100 + Math.random() * 900),
+        usuario,
+        espacoId,
+        espacoNome: espaco.nome,
+        data,
+        horario,
+        status: "PENDENTE"
+      });
+
+      feedbackEl.textContent = "Agendamento registrado com status PENDENTE!";
+      feedbackEl.className = "feedback sucesso";
+      formEl.reset();
+      popularSelectEspacos();
+      renderAgendamentos();
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderEspacos(btn.dataset.modalidade);
+      });
+    });
+
+    renderEspacos();
+    popularSelectEspacos();
+    renderAgendamentos();
+  </script>
+</body>
+</html>

@@ -5,6 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>SO BORA! — Agendamento de Espaços Esportivos</title>
   <link rel="stylesheet" href="styles.css" />
+  <script>
+    // Proteção de rota: redireciona para login.html se não houver usuário logado
+    const sessaoAtiva = localStorage.getItem("sobora_logado");
+    if (!sessaoAtiva) {
+      window.location.replace("login.html");
+    }
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -16,10 +23,13 @@
           <p>Sistema de Agendamento de Espaços Esportivos</p>
         </div>
       </div>
-      <nav class="nav-links">
+
+      <nav class="nav-links" style="align-items: center;">
         <a href="#espacos">Quadras</a>
         <a href="#agendar">Agendar</a>
         <a href="#meus-agendamentos">Reservas</a>
+        <span id="usuario-logado-nome" style="color: #6ee7b7; font-size: 0.9rem; font-weight: 600;"></span>
+        <button type="button" id="btn-sair" class="btn-cancelar" onclick="sairDaConta()">Sair</button>
       </nav>
     </div>
   </header>
@@ -49,23 +59,9 @@
     <section id="agendar" class="section booking-grid">
       <div class="card">
         <h3>Novo Agendamento</h3>
+        <p id="info-conta-reserva" style="color: var(--muted); font-size: 0.85rem; margin-bottom: 1rem;"></p>
+
         <form id="form-agendamento" class="form">
-          <div class="form-group">
-            <label for="usuario-nome">Seu Nome</label>
-            <input type="text" id="usuario-nome" placeholder="Ex.: Lucas Almeida" required />
-          </div>
-
-          <div class="form-row">
-            <div class="form-group">
-              <label for="usuario-email">E-mail</label>
-              <input type="email" id="usuario-email" placeholder="lucas@email.com" required />
-            </div>
-            <div class="form-group">
-              <label for="usuario-telefone">Telefone</label>
-              <input type="tel" id="usuario-telefone" placeholder="(98) 99999-0000" required />
-            </div>
-          </div>
-
           <div class="form-group">
             <label for="espaco-select">Espaço Esportivo</label>
             <select id="espaco-select" required></select>
@@ -109,6 +105,20 @@
   </footer>
 
   <script>
+    // Recupera os dados do usuário logado
+    const usuarioAtual = JSON.parse(localStorage.getItem("sobora_logado") || "{}");
+
+    // Exibe o nome do usuário no topo e no card de agendamento
+    if (usuarioAtual.nome) {
+      document.getElementById("usuario-logado-nome").textContent = `Olá, ${usuarioAtual.nome.split(" ")[0]}`;
+      document.getElementById("info-conta-reserva").textContent = `Reservando como ${usuarioAtual.nome} (${usuarioAtual.email})`;
+    }
+
+    function sairDaConta() {
+      localStorage.removeItem("sobora_logado");
+      window.location.href = "login.html";
+    }
+
     const espacosMock = [
       { id: 1, nome: "Arena Society Norte", endereco: "Av. Principal, 100", modalidade: "Futebol Society", valorHora: 140, ativo: true },
       { id: 2, nome: "Quadra Sol & Areia", endereco: "Rua das Palmeiras, 45", modalidade: "Beach Tennis", valorHora: 90, ativo: true },
@@ -193,7 +203,7 @@
 
     formEl.addEventListener("submit", (e) => {
       e.preventDefault();
-      const usuario = document.getElementById("usuario-nome").value.trim();
+      const usuario = usuarioAtual.nome || "Usuário Logado";
       const espacoId = Number(espacoSelectEl.value);
       const data = document.getElementById("data-agendamento").value;
       const horario = document.getElementById("horario-agendamento").value;

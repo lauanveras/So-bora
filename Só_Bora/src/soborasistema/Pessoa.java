@@ -12,7 +12,8 @@ public class Pessoa {
     }
 
     public void apresentar() {
-        System.out.println("Olá, eu sou " + nome + ", tenho " + idade + " anos e " + altura + "m de altura.");
+        System.out.println("Olá, eu sou " + nome +
+                ", tenho " + idade + " anos e " + altura + "m de altura.");
     }
 
     public String getNome() {
